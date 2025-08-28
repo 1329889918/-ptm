@@ -1,0 +1,276 @@
+﻿@model PTM2._0.Models.Order
+@using PTM2._0.Models
+
+@{
+    ViewData["Title"] = "编辑订单";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    a {
+        text-decoration: none;
+    }
+    :root {
+        --primary: #70c1ff;
+        --secondary: #a8d8ff;
+        --accent-pink: #ff9bb3;
+        --accent-yellow: #ffde7d;
+        --dark: #1a2337;
+        --light: #f8f9fa;
+        --success: #6dd3b1;
+        --warning: #ffde7d;
+        --danger: #ff6b6b;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--dark) 0%, #1e3a5a 100%);
+        color: var(--light);
+        min-height: 100vh;
+        background-attachment: fixed;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 15px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        margin: 30px 0;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .dashboard-title {
+        font-size: 2rem;
+        margin: 0 0 25px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .dashboard-title::after {
+            content: "";
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(to right, var(--accent-pink), transparent);
+        }
+
+    .form-glass {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        color: var(--secondary);
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    /* 下拉框样式优化 - 深色背景 */
+    .form-control-glass {
+        background: rgba(26, 35, 55, 0.7); /* 使用更深的背景色 */
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--light);
+        padding: 10px 15px;
+        border-radius: 8px;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    /* 下拉选择框样式 */
+    .form-select.form-control-glass {
+        background: rgba(26, 35, 55, 0.7) url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a8d8ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") no-repeat right 0.75rem center/16px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--light);
+    }
+
+        /* 下拉选项样式 */
+        .form-select.form-control-glass option {
+            background-color: rgba(26, 35, 55, 0.95); /* 更深的背景色 */
+            color: var(--light);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+            /* 下拉选项悬停效果 */
+            .form-select.form-control-glass option:hover {
+                background-color: rgba(255, 155, 179, 0.2);
+            }
+
+        /* 聚焦状态 */
+        .form-control-glass:focus,
+        .form-select.form-control-glass:focus {
+            background: rgba(26, 35, 55, 0.8); /* 聚焦时略微加深背景 */
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.15);
+            outline: none;
+        }
+
+    .input-group-text {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: var(--secondary);
+    }
+
+    .text-danger {
+        color: var(--danger);
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--accent-pink), #ff7e9d);
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(255, 126, 157, 0.2);
+        }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="container">
+    <div class="glass-card">
+        <div class="dashboard-title">
+            <i class="fa fa-edit text-accent-pink"></i>
+            <span>编辑订单</span>
+        </div>
+
+        <div class="form-glass">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="OrderID" />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="UserID" class="form-label">用户</label>
+                            <select asp-for="UserID" class="form-control-glass" asp-items="ViewBag.UserID"></select>
+                            <span asp-validation-for="UserID" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="OrderTime" class="form-label">订单时间</label>
+                            <input asp-for="OrderTime" class="form-control-glass" type="datetime-local" />
+                            <span asp-validation-for="OrderTime" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="TicketID" class="form-label">门票</label>
+                            <select asp-for="TicketID" class="form-control-glass" asp-items="ViewBag.TicketID"></select>
+                            <span asp-validation-for="TicketID" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="OrderQuantity" class="form-label">数量</label>
+                            <input asp-for="OrderQuantity" class="form-control-glass" type="number" min="1" />
+                            <span asp-validation-for="OrderQuantity" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="OrderStatus" class="form-label">订单状态</label>
+                    <select asp-for="OrderStatus" class="form-control-glass">
+                        <option value="@OrderStatusEnum.待支付">待支付</option>
+                        <option value="@OrderStatusEnum.进行中">进行中</option>
+                        <option value="@OrderStatusEnum.已完成">已完成</option>
+                        <option value="@OrderStatusEnum.已取消">已取消</option>
+                    </select>
+                    <span asp-validation-for="OrderStatus" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="TotalAmount" class="form-label">总计金额</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark text-white border-secondary">¥</span>
+                        <input asp-for="TotalAmount" class="form-control-glass" readonly />
+                    </div>
+                    <span asp-validation-for="TotalAmount" class="text-danger"></span>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn-save">
+                        <i class="fa fa-save mr-2"></i>保存修改
+                    </button>
+                    <a asp-action="Index" class="btn-back">
+                        <i class="fa fa-arrow-left mr-2"></i>返回列表
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function() {
+        // 初始化表单交互
+        initFormInteractions();
+    });
+
+    function initFormInteractions() {
+        // 计算总价逻辑
+        $('#TicketID, #OrderQuantity').on('change input', calculateTotal);
+
+        // 初始计算一次
+        calculateTotal();
+    }
+
+    // 计算订单总价
+    function calculateTotal() {
+        const ticketId = $('#TicketID').val();
+        const quantity = parseInt($('#OrderQuantity').val() || 0);
+
+        if (ticketId && quantity > 0) {
+            $.get(`/Orders/GetTicketPrice/${ticketId}`)
+                .done(price => {
+                    $('#TotalAmount').val((price * quantity).toFixed(2));
+                })
+                .fail(() => $('#TotalAmount').val('计算失败'));
+        } else {
+            $('#TotalAmount').val('');
+        }
+    }
+</script>

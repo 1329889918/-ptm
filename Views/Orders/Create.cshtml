@@ -1,0 +1,543 @@
+﻿@model PTM2._0.Models.Order
+@using PTM2._0.Models
+
+@{
+    Layout = null;
+}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    a {
+        text-decoration: none;
+    }
+    /* 玻璃态模态框样式 */
+    .glass-modal {
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+       
+    }
+
+    /* 淡蓝色主题 */
+    :root {
+        --primary: #70c1ff;
+        --secondary: #a8d8ff;
+        --accent-pink: #ff9bb3;
+        --accent-yellow: #ffde7d;
+        --dark: #2c3e50;
+        --light: #f8f9fa;
+    }
+
+    /* 表单控件样式 */
+    .form-control-glass {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .form-control-glass:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+        }
+
+    /* 按钮渐变效果 */
+    .btn-gradient {
+        background: linear-gradient(135deg, var(--accent-pink), var(--primary));
+        border: none;
+        color: white;
+    }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+        }
+
+    /* 下拉框样式 */
+    .form-select.form-control-glass {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+        .form-select.form-control-glass option {
+            background-color: rgba(26, 35, 55, 0.9);
+            color: white;
+        }
+
+        .form-select.form-control-glass:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+        }
+
+    /* 总计金额输入框样式 */
+    #createOrderForm .input-group input.form-control-glass {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+        #createOrderForm .input-group input.form-control-glass:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+            color: white;
+        }
+</style>
+
+<!-- 模态框结构 -->
+<div class="modal fade" id="createOrderModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-modal bg-dark text-white p-4 rounded-3">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">
+                    <i class="fas fa-ticket-alt me-2 text-accent-pink"></i>新建订单
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="createOrderForm" asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <!-- 用户选择 -->
+                    <div class="mb-3">
+                        <label asp-for="UserID" class="form-label">用户</label>
+                        <select asp-for="UserID" class="form-select form-control-glass"
+                                asp-items="ViewBag.UserID"></select>
+                        <span asp-validation-for="UserID" class="text-danger small"></span>
+                    </div>
+
+                    <!-- 订单时间 -->
+                    <div class="mb-3">
+                        <label asp-for="OrderTime" class="form-label">订单时间</label>
+                        <input asp-for="OrderTime" class="form-control form-control-glass"
+                               type="datetime-local" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                        <span asp-validation-for="OrderTime" class="text-danger small"></span>
+                    </div>
+
+                    <!-- 门票选择 -->
+                    <div class="mb-3">
+                        <label asp-for="TicketID" class="form-label">门票</label>
+                        <select asp-for="TicketID" class="form-select form-control-glass"
+                                id="ticketSelect" required>
+                            <option value="">-- 加载中... --</option>
+                        </select>
+                        <span asp-validation-for="TicketID" class="text-danger small"></span>
+                    </div>
+
+                    <!-- 数量 -->
+                    <div class="mb-3">
+                        <label asp-for="OrderQuantity" class="form-label">数量</label>
+                        <input asp-for="OrderQuantity" class="form-control form-control-glass"
+                               type="number" min="1" max="5" value="1" />
+                        <span asp-validation-for="OrderQuantity" class="text-danger small"></span>
+                        <small class="text-muted d-block mt-1">每单最多可购买5张门票</small>
+                    </div>
+
+                    <!-- 订单状态 -->
+                    <div class="mb-3">
+                        <label asp-for="OrderStatus" class="form-label">订单状态</label>
+                        <select asp-for="OrderStatus" class="form-select form-control-glass">
+                            <option value="@OrderStatusEnum.待支付">待支付</option>
+                            <option value="@OrderStatusEnum.进行中">进行中</option>
+                            <option value="@OrderStatusEnum.已完成">已完成</option>
+                            <option value="@OrderStatusEnum.已取消">已取消</option>
+                        </select>
+                        <span asp-validation-for="OrderStatus" class="text-danger small"></span>
+                    </div>
+
+                    <!-- 总计金额 -->
+                    <div class="mb-4">
+                        <label asp-for="TotalAmount" class="form-label">总计金额</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark text-white border-secondary">¥</span>
+                            <input asp-for="TotalAmount" class="form-control form-control-glass" readonly />
+                        </div>
+                        <span asp-validation-for="TotalAmount" class="text-danger small"></span>
+                    </div>
+
+                    <!-- 按钮组 -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-outline-light me-md-2" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>取消
+                        </button>
+                        <button type="submit" class="btn btn-gradient" id="submitBtn">
+                            <i class="fas fa-check me-1"></i>确认创建
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // 初始化表单交互
+        if (!window.orderFormInitialized) {
+            initFormInteractions();
+            window.orderFormInitialized = true;
+        }
+        loadAvailableTickets();
+    });
+        function loadAvailableTickets() {
+        $.get('/Orders/GetAvailableTickets', function(data) {
+            const select = $('#ticketSelect');
+            select.empty();
+            select.append('<option value="">-- 请选择门票 --</option>');
+
+            data.forEach(ticket => {
+                select.append(`<option value="${ticket.ticketID}">${ticket.displayText}</option>`);
+            });
+        }).fail(function() {
+            $('#ticketSelect').html('<option value="">加载门票失败</option>');
+        });
+    }
+    function initFormInteractions() {
+        // 计算总价逻辑 - 使用事件委托避免重复绑定
+        $(document).off('change input', '#ticketSelect, #OrderQuantity').on('change input', '#ticketSelect, #OrderQuantity', calculateTotal);
+
+        // 门票数量校验
+        $(document).off('blur', '#OrderQuantity').on('blur', '#OrderQuantity', validateTicketQuantity);
+
+        // 表单提交处理 - 确保只绑定一次
+        $('#createOrderForm').off('submit').on('submit', function(e) {
+            e.preventDefault();
+
+            // 防止重复提交
+            if ($(this).data('submitting')) {
+                return false;
+            }
+            $(this).data('submitting', true);
+
+            // 禁用提交按钮
+            const $submitBtn = $('#submitBtn');
+            $submitBtn.prop('disabled', true);
+            $submitBtn.html('<i class="fas fa-spinner fa-spin me-1"></i>处理中...');
+
+            // 验证表单
+            if (!validateTicketQuantity()) {
+                $(this).data('submitting', false);
+                $submitBtn.prop('disabled', false);
+                $submitBtn.html('<i class="fas fa-check me-1"></i>确认创建');
+                return false;
+            }
+
+            // 提交表单
+            submitOrderForm();
+        });
+        calculateTotal();
+    }
+
+    // 计算订单总价
+    function calculateTotal() {
+        const ticketId = $('#ticketSelect').val();
+        const quantity = parseInt($('#OrderQuantity').val() || 0);
+
+        $('#TotalAmount').val('');
+        $('#loadingIndicator').addClass('d-none');
+        $('#priceError').addClass('d-none');
+
+        if (!ticketId || quantity <= 0) {
+            return;
+        }
+
+        // 显示加载状态
+        $('#loadingIndicator').removeClass('d-none');
+
+        $.get(`/Orders/GetTicketPrice/${ticketId}`)
+            .done(price => {
+                if (price > 0) {
+                    $('#TotalAmount').val((price * quantity).toFixed(2));
+                } else {
+                    $('#priceError').text('门票价格异常').removeClass('d-none');
+                }
+                $('#loadingIndicator').addClass('d-none');
+            })
+            .fail(xhr => {
+                let errorMsg = '获取价格失败';
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.message) errorMsg = response.message;
+                } catch {
+                    // 忽略解析错误
+                }
+                $('#priceError').text(errorMsg).removeClass('d-none');
+                $('#loadingIndicator').addClass('d-none');
+            });
+
+        if (ticketId && quantity > 0) {
+            $.get(`/Orders/GetTicketPrice/${ticketId}`)
+                .done(price => {
+                    $('#TotalAmount').val((price * quantity).toFixed(2));
+                })
+                .fail(() => {
+                    $('#TotalAmount').val('计算失败');
+                });
+        } else {
+            $('#TotalAmount').val('');
+        }
+    }
+
+    // 校验门票数量（不超过5张） - 使用弹窗提示
+    function validateTicketQuantity() {
+        const quantity = parseInt($('#OrderQuantity').val() || 0);
+        const maxAllowed = 5;
+
+        if (quantity > maxAllowed) {
+            // 显示自定义弹窗
+            showAlert('购票限制', `每张订单最多只能购买 ${maxAllowed} 张门票`, 'warning');
+
+            // 自动调整为最大允许值
+            $('#OrderQuantity').val(maxAllowed);
+            calculateTotal(); // 重新计算总价
+
+            return false;
+        } else if (quantity <= 0) {
+            // 显示自定义弹窗
+            showAlert('购票限制', `门票数量必须大于0`, 'warning');
+
+            // 自动调整为1
+            $('#OrderQuantity').val(1);
+            calculateTotal(); // 重新计算总价
+
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    function submitOrderForm() {
+        const form = $('#createOrderForm');
+        const url = form.attr('action');
+        const data = form.serialize();
+
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: data,
+            dataType: 'json',
+            success: function(result) {
+                if (result.success) {
+                    // 关闭模态框
+                    $('#createOrderModal').modal('hide');
+
+                    // 显示成功通知
+                    showNotification('success', result.message);
+
+                    // 重置表单状态
+                    form.data('submitting', false);
+                    $('#submitBtn').prop('disabled', false)
+                        .html('<i class="fas fa-check me-1"></i>确认创建');
+
+                    // 刷新页面
+                    if (result.redirectUrl) {
+                        setTimeout(() => {
+                            window.location.href = result.redirectUrl;
+                        }, 1000);
+                    }
+                } else {
+                    // 显示错误
+                    showNotification('error', result.message);
+                    if (result.errors && result.errors.length > 0) {
+                        let errorHtml = '<ul>';
+                        result.errors.forEach(error => {
+                            errorHtml += `<li>${error}</li>`;
+                        });
+                        errorHtml += '</ul>';
+                        form.find('.alert-danger').html(errorHtml).show();
+                    }
+
+                    // 重置表单状态
+                    form.data('submitting', false);
+                    $('#submitBtn').prop('disabled', false)
+                        .html('<i class="fas fa-check me-1"></i>确认创建');
+                }
+            },
+            error: function(xhr) {
+                showNotification('error', '提交失败，请稍后再试');
+                console.error('Error:', xhr.statusText);
+
+                // 重置表单状态
+                form.data('submitting', false);
+                $('#submitBtn').prop('disabled', false)
+                    .html('<i class="fas fa-check me-1"></i>确认创建');
+            }
+        });
+    }
+
+
+    // 显示自定义弹窗
+    function showAlert(title, message, type = 'warning') {
+        // 检查是否已存在弹窗元素
+        let alertModal = $('#customAlertModal');
+
+        if (alertModal.length === 0) {
+            // 创建弹窗元素
+            alertModal = $('<div>')
+                .attr('id', 'customAlertModal')
+                .addClass('modal fade')
+                .attr('tabindex', '-1')
+                .attr('aria-labelledby', 'alertModalLabel')
+                .attr('aria-hidden', 'true')
+                .appendTo('body');
+
+            const modalDialog = $('<div>')
+                .addClass('modal-dialog modal-dialog-centered')
+                .appendTo(alertModal);
+
+            const modalContent = $('<div>')
+                .addClass('modal-content')
+                .appendTo(modalDialog);
+
+            const modalHeader = $('<div>')
+                .addClass('modal-header')
+                .appendTo(modalContent);
+
+            $('<h5>')
+                .addClass('modal-title')
+                .attr('id', 'alertModalLabel')
+                .text(title)
+                .appendTo(modalHeader);
+
+            $('<button>')
+                .addClass('btn-close')
+                .attr('data-bs-dismiss', 'modal')
+                .attr('aria-label', 'Close')
+                .appendTo(modalHeader);
+
+            const modalBody = $('<div>')
+                .addClass('modal-body')
+                .appendTo(modalContent);
+
+            $('<p>')
+                .text(message)
+                .appendTo(modalBody);
+
+            const modalFooter = $('<div>')
+                .addClass('modal-footer')
+                .appendTo(modalContent);
+
+            $('<button>')
+                .addClass('btn btn-primary')
+                .attr('data-bs-dismiss', 'modal')
+                .text('确定')
+                .appendTo(modalFooter);
+        }
+
+        // 设置弹窗类型样式
+        const alertTypes = {
+            success: { bg: 'bg-success text-white', border: 'border-success' },
+            error: { bg: 'bg-danger text-white', border: 'border-danger' },
+            warning: { bg: 'bg-warning text-dark', border: 'border-warning' },
+            info: { bg: 'bg-info text-dark', border: 'border-info' }
+        };
+
+        const typeStyles = alertTypes[type] || alertTypes.warning;
+
+        // 应用类型样式
+        modalContent
+            .removeClass('bg-success bg-danger bg-warning bg-info text-white text-dark border-success border-danger border-warning border-info')
+            .addClass(typeStyles.bg)
+            .addClass(typeStyles.border);
+
+        // 显示弹窗
+        alertModal.modal('show');
+    }
+
+    // 提交订单表单（AJAX方式）
+    function submitOrderForm() {
+        const form = $('#createOrderForm');
+        const url = form.attr('action');
+        const data = form.serialize();
+
+        $.ajax({
+            type: 'POST',
+            url: url,
+            data: data,
+            dataType: 'json',
+            beforeSend: function() {
+                // 显示加载状态
+                $('#submitBtn').attr('disabled', true);
+                $('#submitBtn i').removeClass('fa-check').addClass('fa-spinner fa-spin');
+            },
+            complete: function() {
+                // 恢复按钮状态
+                $('#submitBtn').attr('disabled', false);
+                $('#submitBtn i').removeClass('fa-spinner fa-spin').addClass('fa-check');
+            },
+            success: function(result) {
+                if (result.success) {
+                    // 关闭创建订单模态框
+                    $('#createOrderModal').modal('hide');
+
+                    // 显示成功通知
+                    showNotification('success', result.message);
+
+                    // 刷新订单列表（如果需要）
+                    if (result.redirectUrl) {
+                        setTimeout(() => {
+                            window.location.href = result.redirectUrl;
+                        }, 1000);
+                    }
+                } else {
+                    // 显示错误通知
+                    showNotification('error', result.message);
+
+                    // 显示具体错误
+                    if (result.errors && result.errors.length > 0) {
+                        let errorHtml = '<ul>';
+                        result.errors.forEach(error => {
+                            errorHtml += `<li>${error}</li>`;
+                        });
+                        errorHtml += '</ul>';
+                        form.find('.alert-danger').html(errorHtml).show();
+                    }
+                }
+            },
+            error: function(xhr, status, error) {
+                showNotification('error', '提交失败，请稍后再试');
+                console.error('Error:', error);
+            }
+        });
+    }
+
+    // 显示通知
+    function showNotification(type, message) {
+        const notification = $('<div>')
+            .addClass(`notification ${type}`)
+            .text(message)
+            .appendTo('body')
+            .css({
+                position: 'fixed',
+                top: '20px',
+                right: '20px',
+                padding: '10px 20px',
+                borderRadius: '5px',
+                zIndex: '1000',
+                color: 'white',
+                background: type === 'success' ? '#6dd3b1' : '#ff6b6b',
+                boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                opacity: '0',
+                transform: 'translateY(-20px)',
+                transition: 'all 0.3s ease'
+            });
+
+        setTimeout(() => {
+            notification.css({
+                opacity: '1',
+                transform: 'translateY(0)'
+            });
+        }, 10);
+
+        setTimeout(() => {
+            notification.css({
+                opacity: '0',
+                transform: 'translateY(-20px)'
+            }).on('transitionend', function() {
+                $(this).remove();
+            });
+        }, 3000);
+    }
+</script>

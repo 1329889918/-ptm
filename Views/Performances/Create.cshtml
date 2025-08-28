@@ -1,0 +1,451 @@
+﻿@model PTM2._0.Models.Performance
+@using PTM2._0.Models
+@{
+    Layout = null;
+    ViewData["Title"] = "新建演出";
+}
+
+<!-- 引入样式和脚本 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    /* 玻璃态模态框样式 */
+    .glass-modal {
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        background: rgba(0, 0, 0, 0.5); /* 改为透明黑色背景 */
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white; /* 确保所有文字为白色 */
+    }
+
+    /* 淡蓝色主题 */
+    :root {
+        --primary: #70c1ff;
+        --secondary: #a8d8ff;
+        --accent-pink: #ff9bb3;
+        --accent-yellow: #ffde7d;
+        --dark: #1a2337;
+        --light: #f8f9fa;
+    }
+
+    /* 表单控件样式 */
+    .form-control-glass {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .form-control-glass:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+            color:white;
+        }
+
+    /* 按钮渐变效果 */
+    .btn-gradient {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border: none;
+        color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+    /* 下拉框样式 - 修改为黑色底白字 */
+    .form-select.form-control-glass {
+        background-color: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+        .form-select.form-control-glass option {
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+
+        .form-select.form-control-glass:focus {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+            color:white;
+        }
+
+    /* 自定义日期时间选择器样式 */
+    input[type="date"].form-control-glass,
+    input[type="time"].form-control-glass {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+        input[type="date"].form-control-glass:focus,
+        input[type="time"].form-control-glass:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+            color:white;
+        }
+
+    /* 错误提示样式优化 */
+    .alert-danger {
+        background-color: rgba(255, 99, 132, 0.1);
+        border-color: rgba(255, 99, 132, 0.2);
+        color: #ef4444;
+    }
+
+    /* 自定义弹窗样式 */
+    .custom-modal {
+        background: rgba(0, 0, 0, 0.2); /* 改为透明黑色背景 */
+        backdrop-filter: blur(10px);
+        border-radius: 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white; /* 确保所有文字为白色 */
+    }
+
+    /* 通知样式 */
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 1000;
+        color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: all 0.3s ease;
+    }
+
+        .notification.success {
+            background: linear-gradient(135deg, #6dd3b1, #4ecdc4);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        }
+</style>
+
+<!-- 模态框结构 -->
+<div class="modal fade" id="createPerformanceModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass-modal custom-modal text-white p-4 rounded-3">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus-circle me-2 text-primary"></i>新建演出
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="createPerformanceForm" asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <!-- 演出基本信息 -->
+                    <div class="row g-3">
+                        <!-- 演出名称 -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="PerformName" class="form-label">演出名称</label>
+                                <input asp-for="PerformName" class="form-control form-control-glass" required />
+                                <span asp-validation-for="PerformName" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 演出类型 -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="PerformType" class="form-label">演出类型</label>
+                                <select asp-for="PerformType" class="form-select form-control-glass" required>
+                                    <option value="">请选择类型</option>
+                                    @foreach (PerformanceTypeEnum type in Enum.GetValues(typeof(PerformanceTypeEnum)))
+                                    {
+                                        string typeName = Enum.GetName(typeof(PerformanceTypeEnum), type);
+                                        <option value="@type">@typeName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="PerformType" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 开始时间 -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="StartTime" class="form-label">开始时间</label>
+                                <input asp-for="StartTime" class="form-control form-control-glass" type="time" required />
+                                <span asp-validation-for="StartTime" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 结束时间 -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="EndTime" class="form-label">结束时间</label>
+                                <input asp-for="EndTime" class="form-control form-control-glass" type="time" required />
+                                <span asp-validation-for="EndTime" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 演出日期 -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="PerformDate" class="form-label">演出日期</label>
+                                <input asp-for="PerformDate" class="form-control form-control-glass" type="date" required
+                                       value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="PerformDate" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 演出状态 -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Status" class="form-label">演出状态</label>
+                                <select asp-for="Status" class="form-select form-control-glass" required>
+                                    <option value="">请选择状态</option>
+                                    @foreach (PerformanceStatusEnum status in Enum.GetValues(typeof(PerformanceStatusEnum)))
+                                    {
+                                        string statusName = Enum.GetName(typeof(PerformanceStatusEnum), status);
+                                        <option value="@status">@statusName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <!-- 演出场馆下拉框 -->
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label asp-for="VenueID" class="form-label">演出场馆</label>
+                                <select asp-for="VenueID" id="venueDropdown" class="form-select form-control-glass" required>
+                                    <option value="">加载场馆中...</option>
+                                </select>
+                                <span asp-validation-for="VenueID" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 按钮组 -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="button" class="btn btn-outline-secondary me-md-2" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>取消
+                        </button>
+                        <button type="submit" class="btn btn-gradient" id="submitBtn">
+                            <i class="fas fa-check me-1"></i>确认创建
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    $(document).ready(function() {
+        loadVenues();
+        initFormInteractions();
+    });
+
+    function loadVenues() {
+        $.ajax({
+            url: '/Performances/GetVenues',
+            type: 'GET',
+            dataType: 'json',
+            success: function(data) {
+                const dropdown = $('#venueDropdown');
+                dropdown.empty();
+                dropdown.append('<option value="">请选择场馆</option>');
+
+                if (data && data.length > 0) {
+                    $.each(data, function(i, venue) {
+                        dropdown.append($('<option></option>').val(venue.venueID).text(venue.venueName));
+                    });
+                } else {
+                    dropdown.append('<option value="">无可用场馆</option>');
+                }
+            },
+            error: function() {
+                $('#venueDropdown').html('<option value="">场馆加载失败</option>');
+            }
+        });
+    }
+
+    function initFormInteractions() {
+        $('#createPerformanceForm').off('submit').on('submit', function(e) {
+            e.preventDefault();
+            if ($(this).data('submitting')) return false;
+            $(this).data('submitting', true);
+
+            // 验证表单
+            const validationResult = validatePerformanceForm();
+            if (!validationResult.isValid) {
+                showAlert('输入错误', validationResult.message, 'error');
+                $(this).data('submitting', false);
+                return false;
+            }
+
+            submitPerformanceForm();
+        });
+    }
+
+    // 增强的表单验证
+    function validatePerformanceForm() {
+        const result = { isValid: true, message: '' };
+        const errors = [];
+
+        // 1. 必填字段检查
+        const requiredFields = [
+            { id: '#PerformName', name: '演出名称' },
+            { id: '#PerformType', name: '演出类型' },
+            { id: '#StartTime', name: '开始时间' },
+            { id: '#EndTime', name: '结束时间' },
+            { id: '#PerformDate', name: '演出日期' },
+            { id: '#Status', name: '演出状态' },
+            { id: '#venueDropdown', name: '演出场馆' }
+        ];
+
+        requiredFields.forEach(field => {
+            if (!$(field.id).val()) {
+                errors.push(`${field.name}不能为空`);
+            }
+        });
+
+        // 2. 时间验证
+        const startTime = $('#StartTime').val();
+        const endTime = $('#EndTime').val();
+        
+        if (startTime && endTime) {
+            const start = new Date(`2000-01-01T${startTime}`);
+            const end = new Date(`2000-01-01T${endTime}`);
+            
+            if (end <= start) {
+                errors.push('结束时间必须晚于开始时间');
+            }
+        }
+
+        // 3. 日期验证
+        const performDate = $('#PerformDate').val();
+        if (performDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const selectedDate = new Date(performDate);
+            
+
+        }
+
+        if (errors.length > 0) {
+            result.isValid = false;
+            result.message = errors.join('<br>');
+        }
+        
+        return result;
+    }
+
+    // 提交表单（优化状态管理）
+    function submitPerformanceForm() {
+        const form = $('#createPerformanceForm');
+        const $submitBtn = $('#submitBtn');
+        const originalBtnHtml = $submitBtn.html();
+        
+        // 更新按钮状态
+        $submitBtn.prop('disabled', true);
+        $submitBtn.html('<i class="fas fa-spinner fa-spin me-1"></i>提交中...');
+        
+        $.ajax({
+            type: 'POST',
+            url: form.attr('action'),
+            data: form.serialize(),
+            success: function(response) {
+                if (response.success) {
+                    // 成功处理
+                    $('#createPerformanceModal').modal('hide');
+                    showNotification('success', '演出创建成功！');
+                    
+                    // 重置表单
+                    form[0].reset();
+                    form.data('submitting', false);
+                    
+                    // 刷新页面
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    // 错误处理
+                    let errorMessage = '提交失败，请检查输入';
+                    if (response.errors && response.errors.length > 0) {
+                        errorMessage = response.errors.join('<br>');
+                    }
+                    showAlert('提交失败', errorMessage, 'error');
+                }
+            },
+            error: function() {
+                showAlert('错误', '服务器错误，请稍后再试', 'error');
+            },
+            complete: function() {
+                // 恢复按钮状态
+                $submitBtn.prop('disabled', false);
+                $submitBtn.html(originalBtnHtml);
+                form.data('submitting', false);
+            }
+        });
+    }
+
+    // 显示通知
+    function showNotification(type, message) {
+        const notification = $('<div class="notification ' + type + '">' + message + '</div>').appendTo('body');
+        notification.css({ opacity: 0, top: '-50px' })
+            .animate({ opacity: 1, top: '20px' }, 300);
+        
+        setTimeout(() => {
+            notification.animate({ opacity: 0, top: '-50px' }, 300, function() {
+                $(this).remove();
+            });
+        }, 3000);
+    }
+
+    // 显示弹窗
+    function showAlert(title, message, type) {
+        // 创建或更新弹窗
+        let $alert = $('#customAlert');
+        if ($alert.length === 0) {
+            $alert = $(`
+                <div id="customAlert" class="modal fade">
+                    <div class="modal-dialog">
+                        <div class="modal-content glass-modal">
+                            <div class="modal-header">
+                                <h5 class="modal-title"></h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body"></div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">确定</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).appendTo('body');
+        }
+        
+        // 设置内容
+        $alert.find('.modal-title').html(`<i class="fas ${getIconClass(type)} me-2"></i>${title}`);
+        $alert.find('.modal-body').html(message);
+        
+        // 显示弹窗
+        $alert.modal('show');
+    }
+    
+    function getIconClass(type) {
+        const icons = {
+            'success': 'fa-check-circle text-success',
+            'error': 'fa-exclamation-circle text-danger',
+            'warning': 'fa-exclamation-triangle text-warning'
+        };
+        return icons[type] || 'fa-info-circle text-info';
+    }
+</script>

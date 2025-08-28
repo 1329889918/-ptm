@@ -1,0 +1,711 @@
+﻿@inject Microsoft.AspNetCore.Http.IHttpContextAccessor _httpContextAccessor
+@{
+    string userName = _httpContextAccessor.HttpContext.Session.GetString("UserName");
+}
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>演出管理系统 - 首页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #70c1ff; /* 主淡蓝色 */
+            --secondary: #a8d8ff; /* 次淡蓝色 */
+            --accent-pink: #ff9bb3; /* 淡粉色点缀 */
+            --accent-yellow: #ffde7d; /* 淡黄色点缀 */
+            --dark: #1a2337; /* 深蓝灰背景 */
+            --light: #f8f9fa;
+            --success: #6dd3b1; /* 成功色（淡绿） */
+            --warning: #ffde7d; /* 警告色（淡黄） */
+            --danger: #ff6b6b; /* 危险色（淡红） */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, #1e3a5a 100%);
+            color: var(--light);
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 头部样式 */
+        header {
+            background: rgba(26, 35, 55, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+            .logo i {
+                font-size: 2.5rem;
+                color: var(--accent-pink);
+            }
+
+            .logo h1 {
+                font-size: 1.8rem;
+                background: linear-gradient(to right, var(--accent-pink), var(--secondary));
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                font-weight: 700;
+            }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 20px;
+            border-radius: 30px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .welcome-section {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, rgba(112, 193, 255, 0.2) 0%, rgba(168, 216, 255, 0.2) 100%);
+            margin: 20px 0;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .welcome-section::before {
+                content: "";
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+                z-index: -1;
+            }
+
+            .welcome-section h1 {
+                font-size: 3.5rem;
+                margin-bottom: 20px;
+                background: linear-gradient(to right, #fff, #a5b4fc);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                font-weight: 800;
+            }
+
+            .welcome-section p {
+                font-size: 1.4rem;
+                max-width: 800px;
+                margin: 0 auto 30px;
+                opacity: 0.9;
+            }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+                background: rgba(255, 255, 255, 0.12);
+            }
+
+            .stat-card::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 5px;
+            }
+
+            .stat-card:nth-child(1)::before {
+                background: linear-gradient(90deg, var(--accent-pink), var(--accent-yellow));
+            }
+
+            .stat-card:nth-child(2)::before {
+                background: linear-gradient(90deg, var(--success), #00d2ff);
+            }
+
+            .stat-card:nth-child(3)::before {
+                background: linear-gradient(90deg, var(--primary), var(--secondary));
+            }
+
+            .stat-card:nth-child(4)::before {
+                background: linear-gradient(90deg, var(--accent-yellow), var(--accent-pink));
+            }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            background: linear-gradient(to right, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-title {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .dashboard-title {
+            font-size: 2rem;
+            margin: 50px 0 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+            .dashboard-title::after {
+                content: "";
+                flex: 1;
+                height: 2px;
+                background: linear-gradient(to right, var(--primary), transparent);
+            }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .action-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+            .action-card:hover {
+                background: rgba(255, 255, 255, 0.15);
+                transform: translateY(-8px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            }
+
+            .action-card i {
+                font-size: 3.5rem;
+                margin-bottom: 20px;
+                background: linear-gradient(135deg, var(--secondary), var(--primary));
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+
+            .action-card h3 {
+                font-size: 1.6rem;
+                margin-bottom: 15px;
+            }
+
+            .action-card p {
+                font-size: 1rem;
+                opacity: 0.8;
+                line-height: 1.6;
+            }
+
+        .recent-events {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .events-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+            .events-header h2 {
+                font-size: 1.8rem;
+            }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        td {
+            padding: 15px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+            .status.active {
+                background: rgba(109, 211, 177, 0.2);
+                color: var(--success);
+            }
+
+            .status.completed {
+                background: rgba(168, 216, 255, 0.2);
+                color: var(--secondary);
+            }
+
+            .status.cancelled {
+                background: rgba(255, 107, 107, 0.2);
+                color: var(--danger);
+            }
+
+            .status.pending {
+                background: rgba(255, 255, 255, 0.1);
+                color: #9da3af; /* 灰色 */
+            }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+            .btn:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+
+            .btn-outline:hover {
+                background: rgba(168, 216, 255, 0.1);
+            }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        .welcome-section h1 {
+            font-size: 2.5rem;
+        }
+
+        .welcome-section p {
+            font-size: 1.1rem;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+        }
+
+        /* 加载动画样式 */
+        .loader {
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 35, 55, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+            .loading-overlay.active {
+                opacity: 1;
+                visibility: visible;
+            }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+    </div>
+
+    <div class="container">
+        <section class="welcome-section">
+            <h1 class="display-4">
+                <span>
+                    欢迎你 @(userName ?? "")!
+                </span>
+            </h1>
+            <p>演出管理系统为您提供全方位的演出计划、票务管理方案</p>
+            <a href="#" class="btn">开始管理</a>
+        </section>
+
+        <div class="stats-container" id="statsContainer">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-ticket-alt"></i>
+                </div>
+                <div class="stat-value" id="soldTickets">--</div>
+                <div class="stat-title">总已售门票</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <div class="stat-value" id="upcomingPerformances">--</div>
+                <div class="stat-title">即将举行的演出</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <div class="stat-value" id="monthlyRevenue">--</div>
+                <div class="stat-title">总收入</div>
+            </div>
+        </div>
+
+        <h2 class="dashboard-title">
+            <i class="fas fa-th-large"></i> 快速操作
+        </h2>
+
+        <div class="actions-grid">
+            <div class="action-card" onclick="window.location.href='Performances'">
+                <i class="fas fa-plus-circle"></i>
+                <h3>添加新演出</h3>
+                <p>创建新的演出计划，设置演出时间、地点和票价</p>
+            </div>
+
+            <div class="action-card" onclick="window.location.href='Tickets'">
+                <i class="fas fa-ticket-alt"></i>
+                <h3>票务管理</h3>
+                <p>管理演出门票销售、预订和票务分配</p>
+            </div>
+
+            <div class="action-card" onclick="window.location.href='Orders'">
+                <i class="fas fa-money" ></i>
+                <h3>订单管理</h3>
+                <p>管理演出门票订单信息</p>
+            </div>
+
+            <div class="action-card" onclick="window.location.href='/Orders/Charts'">
+                <i class="fas fa-chart-line"></i> <!-- 移除onclick属性 -->
+                <h3>销售报告</h3>
+                <p>查看演出销售数据和财务统计报告</p>
+            </div>
+        </div>
+
+        <h2 class="dashboard-title">
+            <i class="fas fa-calendar-day"></i> 近期演出
+        </h2>
+
+        <div class="recent-events">
+            <div class="events-header">
+                <h2>演出时间表</h2>
+                <a href="Performances" class="btn btn-outline">查看全部</a>
+            </div>
+
+            <table id="performancesTable">
+                <thead>
+                    <tr>
+                        <th>演出名称</th>
+                        <th>日期</th>
+                        <th>地点</th>
+                        <th>售票情况</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody id="performancesBody">
+                    <!-- 数据将通过JavaScript动态加载 -->
+                    <tr>
+                        <td colspan="5" class="text-center">加载中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>© 2023 StageMaster 演出管理系统 | 版本 2.5.1</p>
+            <p>技术支持: support@stagemaster.com | 电话: 400-888-9999</p>
+        </div>
+    </footer>
+
+    <script>
+        // 显示加载动画
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        // 隐藏加载动画
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        // 格式化货币
+        function formatCurrency(amount) {
+            return '¥' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        // 加载统计数据
+               function loadStats() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            if (loadingOverlay) loadingOverlay.style.display = 'flex';
+
+            fetch('/Home/GetStats')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP错误: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('统计数据:', data);
+
+                    // 移除平均上座率的更新逻辑
+                    document.getElementById('soldTickets').textContent = data.soldTickets;
+                    document.getElementById('upcomingPerformances').textContent = data.upcomingPerformances;
+                    document.getElementById('monthlyRevenue').textContent = '¥' + Number(data.monthlyRevenue).toLocaleString();
+
+                    // 移除平均上座率的动画效果
+                    animateValue('soldTickets', 0, data.soldTickets, 1000);
+                    animateValue('upcomingPerformances', 0, data.upcomingPerformances, 1000);
+                    animateValue('monthlyRevenue', 0, data.monthlyRevenue, 1000, value => '¥' + value.toLocaleString());
+                })
+                .catch(error => {
+                    console.error('加载统计数据失败:', error);
+                    alert('加载统计数据失败: ' + error.message);
+
+                    // 如果加载失败，显示默认值
+                    document.getElementById('soldTickets').textContent = '0';
+                    document.getElementById('upcomingPerformances').textContent = '0';
+                    document.getElementById('monthlyRevenue').textContent = '¥0';
+                })
+                .finally(() => {
+                    if (loadingOverlay) loadingOverlay.style.display = 'none';
+                });
+        }
+
+        // 加载近期演出
+        function loadRecentPerformances() {
+          // 显示加载动画（如果有）
+          const loadingOverlay = document.getElementById('loadingOverlay');
+          loadingOverlay.style.display = 'flex';
+
+          fetch('/Home/GetRecentPerformances')
+            .then(response => {
+              if (!response.ok) {
+                throw new Error(`HTTP 错误！状态码：${response.status}`);
+              }
+              return response.json();
+            })
+            .then(performances => {
+              const tableBody = document.getElementById('performancesBody');
+              tableBody.innerHTML = '';
+
+              if (performances.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center">暂无近期演出</td></tr>';
+              } else {
+                performances.forEach(performance => {
+                  const formattedPercentage = parseFloat(performance.soldPercentage).toFixed(2);
+                  const localStatusClass=
+                    performance.status === "未开始" ? "pending" :
+                    performance.status === "进行中" ? "active" :
+                    performance.status === "已完成" ? "completed" :
+                    performance.status === "已取消" ? "cancelled" :
+                    performance.statusClass;
+
+                  const row = `
+                    <tr>
+                      <td>${performance.performName}</td>
+                      <td>${performance.date}</td>
+                      <td>${performance.venue}</td>
+                      <td>${formattedPercentage}%</td>
+                      <td><span class="status ${localStatusClass}">${performance.status}</span></td>
+                    </tr>
+                  `;
+                  tableBody.innerHTML += row;
+                });
+              }
+            })
+            .catch(error => {
+              alert('加载数据失败，请稍后再试\n' + error.message);
+              console.error('加载演出数据失败：', error);
+            })
+            .finally(() => {
+              // 隐藏加载动画
+              loadingOverlay.style.display = 'none';
+            });
+        }
+
+        // 页面加载后执行
+        window.onload = function() {
+          loadRecentPerformances();
+        };
+
+        // 数字动画效果
+        function animateValue(id, start, end, duration, formatter = value => value) {
+            const element = document.getElementById(id);
+            if (!element) return;
+
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                element.textContent = formatter(value);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // 定时刷新数据
+        function setupAutoRefresh() {
+            // 首次加载数据
+            loadStats();
+            loadRecentPerformances();
+
+            // 每5分钟自动刷新数据
+            setInterval(() => {
+                loadStats();
+                loadRecentPerformances();
+            }, 300000); // 300000毫秒 = 5分钟
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 显示欢迎信息动画
+            const welcomeSection = document.querySelector('.welcome-section');
+            welcomeSection.style.opacity = '0';
+            welcomeSection.style.transition = 'opacity 1s ease';
+
+            setTimeout(() => {
+                welcomeSection.style.opacity = '1';
+                // 页面加载完成后设置自动刷新
+                setupAutoRefresh();
+            }, 300);
+
+            // 卡片悬停效果
+            const cards = document.querySelectorAll('.stat-card, .action-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.zIndex = '10';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.zIndex = '1';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

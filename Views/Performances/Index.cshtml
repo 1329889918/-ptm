@@ -1,0 +1,1018 @@
+﻿@model IEnumerable<PTM2._0.Models.Performance>
+@using PTM2._0.Models
+@using System.ComponentModel;
+
+@{
+    ViewData["Title"] = "演出管理";
+    var searchTerm = Context.Request.Query["searchTerm"].ToString();
+    var typeFilter = Context.Request.Query["typeFilter"].ToString();
+    var statusFilter = Context.Request.Query["statusFilter"].ToString();
+    var sortOrder = Context.Request.Query["sortOrder"].ToString();
+
+    // 确定当前排序状态
+    bool isNameAsc = sortOrder == "name_asc";
+    bool isNameDesc = sortOrder == "name_desc";
+    bool isDateAsc = sortOrder == "date_asc";
+    bool isDateDesc = sortOrder == "date_desc" || string.IsNullOrEmpty(sortOrder);
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PTM2.0</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #70c1ff;
+            --secondary: #a8d8ff;
+            --accent-pink: #ff9bb3;
+            --accent-yellow: #ffde7d;
+            --dark: #1a2337;
+            --light: #f8f9fa;
+            --success: #6dd3b1;
+            --warning: #ffde7d;
+            --danger: #ff6b6b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color:white
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, #1e3a5a 100%);
+            color: var(--light);
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: rgba(26, 35, 55, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 20px;
+            border-radius: 30px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin: 30px 0;
+        }
+
+        .dashboard-title {
+            font-size: 2rem;
+            margin: 0 0 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+            .dashboard-title::after {
+                content: "";
+                flex: 1;
+                height: 2px;
+                background: linear-gradient(to right, var(--primary), transparent);
+            }
+
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+            .order-table th {
+                text-align: left;
+                padding: 15px 10px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                font-weight: 600;
+                opacity: 0.8;
+                background-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .order-table td {
+                padding: 15px 10px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                transition: background-color 0.3s ease;
+            }
+
+            .order-table tr:last-child td {
+                border-bottom: none;
+            }
+
+            .order-table tr:hover td {
+                background: rgba(255, 255, 255, 0.08);
+            }
+
+        .type-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+            white-space: nowrap;
+            margin-right: 5px;
+        }
+
+        .concert {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+
+        .drama {
+            background: rgba(33, 150, 243, 0.2);
+            color: #2196F3;
+        }
+
+        .dance {
+            background: rgba(255, 152, 0, 0.2);
+            color: #FF9800;
+        }
+
+        .theshow {
+            background: rgba(255, 69, 0, 0.2);
+            color: #FF5722;
+        }
+
+        .other {
+            background: rgba(96, 125, 139, 0.2);
+            color: #607D8B;
+        }
+
+        /* 新增：演出状态标签样式 */
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .not-started {
+            background: rgba(128, 128, 128, 0.2);
+            color: #808080;
+        }
+
+        .in-progress {
+            background: rgba(33, 150, 243, 0.2);
+            color: #2196F3;
+        }
+
+        .completed {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+
+        .cancelled {
+            background: rgba(255, 87, 34, 0.2);
+            color: #FF5722;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+
+            .btn-outline:hover {
+                background: rgba(168, 216, 255, 0.1);
+            }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-sort-container {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+            .search-box input {
+                /* 调整搜索框宽度 */
+                flex: 2;
+                padding: 10px 15px 10px 40px;
+                border-radius: 30px;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                transition: all 0.3s ease;
+            }
+
+                .search-box input:focus {
+                    background: rgba(255, 255, 255, 0.15);
+                    border-color: var(--accent-pink);
+                    box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+                    outline: none;
+                }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sort-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 8px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+            .sort-btn:hover {
+                background: rgba(255, 255, 255, 0.1);
+                border-color: var(--accent-pink);
+            }
+
+        .form-control {
+            /* 调整分类框宽度 */
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 30px;
+            padding: 8px 15px;
+        }
+
+            .form-control:focus {
+                background: rgba(255, 255, 255, 0.15);
+                border-color: var(--accent-pink);
+                box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+                color: white;
+            }
+
+        /* 模态框样式 - 透明背景 */
+        .glass-modal {
+            background: rgba(26, 35, 55, 0.95); /* 改为深色半透明背景 */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white; /* 确保文字为白色 */
+        }
+
+        .form-control-glass {
+            background: rgba(0, 0, 0, 0.5); /* 半透明黑色背景 */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white; /* 白色文字 */
+        }
+
+            .form-control-glass:focus {
+                background: rgba(0, 0, 0, 0.3);
+                border-color: var(--accent-pink);
+                box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+                color: white;
+            }
+
+        /* 下拉框样式 - 黑色底白字 */
+        .form-select.form-control-glass {
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+            .form-select.form-control-glass option {
+                background-color: rgba(0, 0, 0, 0.9);
+                color: white;
+            }
+
+            .form-select.form-control-glass:focus {
+                background: rgba(0, 0, 0, 0.8);
+                border-color: var(--accent-pink);
+                box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+            }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+        }
+
+            .btn-gradient:hover {
+                background: linear-gradient(135deg, var(--secondary), var(--primary));
+                color: white;
+            }
+
+        .status-filter {
+            min-width: 150px;
+            background-color: #1a2337 !important;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 30px;
+            padding: 8px 15px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 15px;
+            cursor: pointer;
+        }
+
+            .status-filter option {
+                background-color: #1a2337;
+                color: white;
+                padding: 10px;
+            }
+
+            .status-filter:focus {
+                outline: none;
+                border-color: var(--accent-pink);
+                box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+            }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card">
+            <div class="dashboard-title">
+                <i class="fa fa-theater-masks"></i>
+                <span>演出管理</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>演出列表</h2>
+                <!-- 修改按钮：移除 data-bs-toggle 和 data-bs-target 属性 -->
+                <button type="button" class="btn" id="openCreateModalBtn">
+                    <i class="fa fa-plus mr-2"></i>新建演出
+                </button>
+            </div>
+
+
+            <!-- 搜索框和排序按钮 -->
+            <div class="search-sort-container">
+                <!-- 搜索表单 -->
+                <form method="get" action="@Url.Action("Index")" class="search-box" id="searchForm">
+                    <div style="position: relative; flex: 2;">
+                        <i class="fa fa-search search-icon"></i>
+                        <input type="text" name="searchTerm" placeholder="搜索演出名称或场馆..."
+                               value="@searchTerm" id="searchInput" class="form-control" />
+                    </div>
+                    <!-- 调整类型筛选宽度 - 使用foreach遍历枚举 -->
+                    <select name="typeFilter" class="status-filter" style="flex: 1;">
+                        <option value="">所有类型</option>
+                        @foreach (PerformanceTypeEnum type in Enum.GetValues(typeof(PerformanceTypeEnum)))
+                        {
+                            string typeName = Enum.GetName(typeof(PerformanceTypeEnum), type);
+                            <option value="@type" selected="@(typeFilter == type.ToString())">@typeName</option>
+                        }
+                    </select>
+                    <!-- 新增：状态筛选 - 使用foreach遍历枚举 -->
+                    <select name="statusFilter" class="status-filter" style="flex: 1;">
+                        <option value="">所有状态</option>
+                        @foreach (PerformanceStatusEnum status in Enum.GetValues(typeof(PerformanceStatusEnum)))
+                        {
+                            string statusName = Enum.GetName(typeof(PerformanceStatusEnum), status);
+                            <option value="@status" selected="@(statusFilter == status.ToString())">@statusName</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn">搜索</button>
+                </form>
+
+                <!-- 排序链接 -->
+                <div class="sort-buttons d-flex gap-2">
+                    @{
+                        // 名称排序链接
+                        var nameSortParams = new Dictionary<string, string>
+                    {
+                    { "searchTerm", searchTerm },
+                    { "typeFilter", typeFilter },
+                    { "statusFilter", statusFilter }
+                    };
+                        var nameSortOrder = isNameAsc ? "name_desc" : "name_asc";
+                        var nameSortText = isNameAsc ? "名称降序" : "名称升序";
+                        var nameSortIcon = isNameAsc ? "fa-sort-alpha-down" : "fa-sort-alpha-up";
+                        nameSortParams["sortOrder"] = nameSortOrder;
+                        <a href="@Url.Action("Index", nameSortParams)" class="sort-btn">
+                            <i class="fa @nameSortIcon"></i>
+                            <span>@nameSortText</span>
+                        </a>
+
+                        // 日期排序链接
+                        var dateSortParams = new Dictionary<string, string>
+                    {
+                    { "searchTerm", searchTerm },
+                    { "typeFilter", typeFilter },
+                    { "statusFilter", statusFilter }
+                    };
+                        var dateSortOrder = isDateAsc ? "date_desc" : "date_asc";
+                        var dateSortText = isDateAsc ? "日期降序" : "日期升序";
+                        var dateSortIcon = isDateAsc ? "fa-sort-numeric-down" : "fa-sort-numeric-up";
+                        dateSortParams["sortOrder"] = dateSortOrder;
+                        <a href="@Url.Action("Index", dateSortParams)" class="sort-btn">
+                            <i class="fa @dateSortIcon"></i>
+                            <span>@dateSortText</span>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- 演出列表表格 -->
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>演出名称</th>
+                        <th>演出类型</th>
+                        <th>演出状态</th>
+                        <th>演出日期</th>
+                        <th>开始时间</th>
+                        <th>结束时间</th>
+                        <th>演出场馆</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.PerformID</td>
+                            <td style="font-weight: 600;color: var(--primary);font-size: 1rem;">
+                                @item.PerformName
+                            </td>
+                            <td>
+                                @{
+                                    string typeClass = item.PerformType switch
+                                    {
+                                        PerformanceTypeEnum.音乐会 => "concert",
+                                        PerformanceTypeEnum.戏剧 => "drama",
+                                        PerformanceTypeEnum.舞蹈 => "dance",
+                                        PerformanceTypeEnum.演唱会 => "theshow",
+                                        _ => "other"
+                                    };
+                                }
+                                <span class="type-badge @typeClass">@item.PerformType</span>
+                            </td>
+                            <td>
+                                @{
+                                    string statusClass = item.Status switch
+                                    {
+                                        PerformanceStatusEnum.未开始 => "not-started",
+                                        PerformanceStatusEnum.进行中 => "in-progress",
+                                        PerformanceStatusEnum.已结束 => "completed",
+                                        PerformanceStatusEnum.已取消 => "cancelled",
+                                        _ => "not-started"
+                                    };
+                                }
+                                <span class="status-badge @statusClass">@item.Status</span>
+                            </td>
+                            <td>@item.PerformDate.ToString("yyyy-MM-dd")</td>
+                            <td>@item.StartTime.ToString(@"hh\:mm")</td>
+                            <td>@item.EndTime.ToString(@"hh\:mm")</td>
+                            <td>@(item.Venue?.VenueName ?? "未知场馆")</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-action="Details" asp-route-id="@item.PerformID" class="btn btn-outline">
+                                        <i class="fa fa-eye" style="color:#a8d8ff"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.PerformID" class="btn btn-outline">
+                                        <i class="fa fa-edit" style="color:#a8d8ff"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.PerformID" class="btn btn-outline">
+                                        <i class="fa fa-trash" style="color:#a8d8ff"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="text-center py-4 mt-5 opacity-70 border-t border-white/10">
+        <p>© 2025 演出票务管理系统 | 演出管理模块</p>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+$(document).ready(function() {
+    // 绑定按钮点击事件
+    $('#openCreateModalBtn').on('click', loadCreateModal);
+    
+    // 支持回车键搜索
+    $('#searchInput').on('keypress', function(e) {
+        if (e.which === 13) {
+            $('#searchForm').submit();
+        }
+    });
+});
+
+// 全局变量管理模态框实例
+window.createModalInstance = null;
+
+function loadCreateModal() {
+    // 显示加载状态（可选）
+    showNotification('info', '正在加载创建表单...');
+    
+    $.ajax({
+        url: '@Url.Action("Create", "Performances")',
+        type: 'GET',
+        dataType: 'html',
+        success: function(html) {
+            // 移除旧模态框
+            $('#createPerformanceModal').remove();
+            
+            // 插入新模态框
+            $('body').append(html);
+            
+            // 初始化模态框
+            const modal = document.getElementById('createPerformanceModal');
+            if (modal) {
+                // 销毁旧实例
+                if (window.createModalInstance) {
+                    window.createModalInstance.hide();
+                }
+                
+                // 创建新实例
+                window.createModalInstance = new bootstrap.Modal(modal, {
+                    backdrop: 'static',
+                    keyboard: false
+                });
+                
+                // 显示模态框
+                window.createModalInstance.show();
+                
+                // 初始化表单和场馆
+                initFormInteractions();
+                loadVenues();
+                
+                // 绑定模态框隐藏事件
+                modal.addEventListener('hidden.bs.modal', function() {
+                    $(this).remove();
+                    window.createModalInstance = null;
+                });
+            } else {
+                showNotification('error', '模态框元素加载失败，请检查视图HTML');
+            }
+        },
+        error: function(xhr, status, err) {
+            showNotification('error', `加载失败: ${status} - ${err}`);
+            console.error('创建表单加载错误', xhr.responseText);
+        }
+    });
+}
+
+        // 初始化表单交互
+        function initFormInteractions() {
+            // 表单提交处理 - 防止重复提交
+            $('#createPerformanceForm').off('submit').on('submit', function(e) {
+                e.preventDefault();
+
+                // 防止重复提交
+                if ($(this).data('submitting')) {
+                    return false;
+                }
+                $(this).data('submitting', true);
+
+                // 禁用提交按钮
+                const $submitBtn = $('#submitBtn');
+                $submitBtn.prop('disabled', true);
+                $submitBtn.html('<i class="fas fa-spinner fa-spin me-1"></i>处理中...');
+
+                // 验证表单
+                if (!validatePerformanceForm()) {
+                    $(this).data('submitting', false);
+                    $submitBtn.prop('disabled', false);
+                    $submitBtn.html('<i class="fas fa-check me-1"></i>确认创建');
+                    return false;
+                }
+
+                // 提交表单
+                submitPerformanceForm();
+            });
+        }
+
+        // 验证演出表单
+        function validatePerformanceForm() {
+            // 简单验证：结束时间必须晚于开始时间
+            const startTime = new Date(`1970-01-01T${$('#StartTime').val()}`);
+            const endTime = new Date(`1970-01-01T${$('#EndTime').val()}`);
+
+            if (endTime <= startTime) {
+                showAlert('时间错误', '结束时间必须晚于开始时间', 'warning');
+                return false;
+            }
+
+            // 验证演出日期不能早于今天
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const performDate = new Date($('#PerformDate').val());
+            performDate.setHours(0, 0, 0, 0);
+
+            if (performDate < today) {
+                showAlert('日期错误', '演出日期不能早于今天', 'warning');
+                return false;
+            }
+
+            // 验证必填字段
+            const requiredFields = ['PerformName', 'PerformType', 'StartTime', 'EndTime', 'PerformDate', 'Status', 'VenueID'];
+            let missingFields = [];
+
+            requiredFields.forEach(field => {
+                const value = $(`[name="${field}"]`).val();
+                if (!value || value.trim() === '') {
+                    missingFields.push(field);
+                }
+            });
+
+            if (missingFields.length > 0) {
+                let fieldNames = '';
+                const fieldLabels = {
+                    'PerformName': '演出名称',
+                    'PerformType': '演出类型',
+                    'StartTime': '开始时间',
+                    'EndTime': '结束时间',
+                    'PerformDate': '演出日期',
+                    'Status': '演出状态',
+                    'VenueID': '演出场馆'
+                };
+
+                missingFields.forEach(field => {
+                    fieldNames += fieldLabels[field] + '、';
+                });
+
+                fieldNames = fieldNames.slice(0, -1); // 移除最后一个顿号
+                showAlert('输入错误', `${fieldNames}为必填字段`, 'error');
+                return false;
+            }
+
+            return true;
+        }
+
+        // 提交演出表单（AJAX方式）
+        function submitPerformanceForm() {
+            const form = $('#createPerformanceForm');
+            const url = form.attr('action');
+            const data = form.serialize();
+
+            $.ajax({
+                type: 'POST',
+                url: url,
+                data: data,
+                dataType: 'json',
+                beforeSend: function() {
+                    // 显示加载状态
+                    $('#submitBtn').attr('disabled', true);
+                    $('#submitBtn i').removeClass('fa-check').addClass('fa-spinner fa-spin');
+                },
+                complete: function() {
+                    // 恢复按钮状态
+                    $('#submitBtn').attr('disabled', false);
+                    $('#submitBtn i').removeClass('fa-spinner fa-spin').addClass('fa-check');
+                },
+                success: function(result) {
+                    if (result.success) {
+                        // 关闭模态框
+                        $('#createPerformanceModal').modal('hide');
+
+                        // 显示成功通知
+                        showNotification('success', result.message);
+
+                        // 重置表单状态
+                        form.data('submitting', false);
+                        form[0].reset();
+                        form.find('.alert-danger').hide();
+
+                        // 刷新页面或重定向
+                        if (result.redirectUrl) {
+                            setTimeout(() => {
+                                window.location.href = result.redirectUrl;
+                            }, 1000);
+                        } else {
+                            // 如果没有重定向URL，则刷新当前页面
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1000);
+                        }
+                    } else {
+                        // 显示错误通知
+                        showNotification('error', result.message);
+
+                        // 显示具体错误
+                        if (result.errors && result.errors.length > 0) {
+                            let errorHtml = '<ul>';
+                            result.errors.forEach(error => {
+                                errorHtml += `<li>${error}</li>`;
+                            });
+                            errorHtml += '</ul>';
+                            form.find('.alert-danger').html(errorHtml).show();
+                        }
+
+                        // 重置表单状态
+                        form.data('submitting', false);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    showNotification('error', '提交失败，请稍后再试');
+                    console.error('Error:', error);
+                    form.data('submitting', false);
+                }
+            });
+        }
+
+        // 显示自定义确认对话框
+        function showConfirmDialog(title, message, confirmCallback) {
+            // 检查是否已存在确认弹窗
+            let confirmModal = $('#confirmModal');
+
+            if (confirmModal.length === 0) {
+                // 创建确认弹窗元素
+                confirmModal = $('<div>')
+                    .attr('id', 'confirmModal')
+                    .addClass('modal fade')
+                    .attr('tabindex', '-1')
+                    .attr('aria-labelledby', 'confirmModalLabel')
+                    .attr('aria-hidden', 'true')
+                    .appendTo('body');
+
+                const modalDialog = $('<div>')
+                    .addClass('modal-dialog modal-dialog-centered')
+                    .appendTo(confirmModal);
+
+                const modalContent = $('<div>')
+                    .addClass('modal-content glass-modal')
+                    .appendTo(modalDialog);
+
+                const modalHeader = $('<div>')
+                    .addClass('modal-header border-0 pb-0')
+                    .appendTo(modalContent);
+
+                $('<h5>')
+                    .addClass('modal-title')
+                    .attr('id', 'confirmModalLabel')
+                    .text(title)
+                    .appendTo(modalHeader);
+
+                $('<button>')
+                    .addClass('btn-close btn-close-white')
+                    .attr('data-bs-dismiss', 'modal')
+                    .attr('aria-label', 'Close')
+                    .appendTo(modalHeader);
+
+                const modalBody = $('<div>')
+                    .addClass('modal-body')
+                    .appendTo(modalContent);
+
+                $('<p>')
+                    .html(message)
+                    .appendTo(modalBody);
+
+                const modalFooter = $('<div>')
+                    .addClass('modal-footer border-0 pt-0')
+                    .appendTo(modalContent);
+
+                $('<button>')
+                    .addClass('btn btn-outline-light me-2')
+                    .attr('data-bs-dismiss', 'modal')
+                    .text('取消')
+                    .appendTo(modalFooter);
+
+                $('<button>')
+                    .addClass('btn btn-gradient')
+                    .attr('id', 'confirmBtn')
+                    .text('确认')
+                    .appendTo(modalFooter);
+            } else {
+                // 更新现有弹窗内容
+                $('#confirmModalLabel').text(title);
+                $('.modal-body p').html(message);
+            }
+
+            // 绑定确认按钮事件
+            $('#confirmBtn').off('click').on('click', function() {
+                confirmCallback();
+                $('#confirmModal').modal('hide');
+            });
+
+            // 显示弹窗
+            confirmModal.modal('show');
+        }
+
+        // 显示自定义弹窗
+        function showAlert(title, message, type = 'warning') {
+            // 检查是否已存在弹窗元素
+            let alertModal = $('#customAlertModal');
+
+            if (alertModal.length === 0) {
+                // 创建弹窗元素
+                alertModal = $('<div>')
+                    .attr('id', 'customAlertModal')
+                    .addClass('modal fade')
+                    .attr('tabindex', '-1')
+                    .attr('aria-labelledby', 'alertModalLabel')
+                    .attr('aria-hidden', 'true')
+                    .appendTo('body');
+
+                const modalDialog = $('<div>')
+                    .addClass('modal-dialog modal-dialog-centered')
+                    .appendTo(alertModal);
+
+                const modalContent = $('<div>')
+                    .addClass('modal-content glass-modal')
+                    .appendTo(modalDialog);
+
+                const modalHeader = $('<div>')
+                    .addClass('modal-header border-0 pb-0')
+                    .appendTo(modalContent);
+
+                $('<h5>')
+                    .addClass('modal-title')
+                    .attr('id', 'alertModalLabel')
+                    .text(title)
+                    .appendTo(modalHeader);
+
+                $('<button>')
+                    .addClass('btn-close btn-close-white')
+                    .attr('data-bs-dismiss', 'modal')
+                    .attr('aria-label', 'Close')
+                    .appendTo(modalHeader);
+
+                const modalBody = $('<div>')
+                    .addClass('modal-body')
+                    .appendTo(modalContent);
+
+                $('<p>')
+                    .text(message)
+                    .appendTo(modalBody);
+
+                const modalFooter = $('<div>')
+                    .addClass('modal-footer border-0 pt-0')
+                    .appendTo(modalContent);
+
+                $('<button>')
+                    .addClass('btn btn-outline-light')
+                    .attr('data-bs-dismiss', 'modal')
+                    .text('确定')
+                    .appendTo(modalFooter);
+            } else {
+                // 更新现有弹窗内容
+                $('#alertModalLabel').text(title);
+                $('.modal-body p').text(message);
+            }
+
+            // 设置弹窗类型样式
+            const alertTypes = {
+                success: { bg: 'rgba(109, 211, 177, 0.1)', border: '1px solid rgba(109, 211, 177, 0.3)', text: '#6dd3b1' },
+                error: { bg: 'rgba(255, 107, 74, 0.1)', border: '1px solid rgba(255, 107, 74, 0.3)', text: '#ff6b6b' },
+                warning: { bg: 'rgba(255, 222, 125, 0.1)', border: '1px solid rgba(255, 222, 125, 0.3)', text: '#ffde7d' },
+                info: { bg: 'rgba(112, 193, 255, 0.1)', border: '1px solid rgba(112, 193, 255, 0.3)', text: '#70c1ff' }
+            };
+
+            const typeStyles = alertTypes[type] || alertTypes.warning;
+
+            // 应用类型样式
+            $('.modal-content')
+                .css({
+                    'background-color': typeStyles.bg,
+                    'border': typeStyles.border,
+                    'color': 'white'
+                });
+
+            // 应用图标
+            const iconClasses = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+
+            const iconClass = iconClasses[type] || iconClasses.warning;
+            const titleElement = $('.modal-title');
+
+            // 确保图标只添加一次
+            if (!titleElement.find('i').length) {
+                titleElement.prepend(`<i class="fas ${iconClass} me-2 text-${type === 'error' ? 'danger' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info'}"></i>`);
+            }
+
+            // 显示弹窗
+            alertModal.modal('show');
+        }
+
+        // 显示通知
+        function showNotification(type, message) {
+            const notification = $('<div>')
+                .addClass(`notification ${type}`)
+                .text(message)
+                .appendTo('body')
+                .css({
+                    position: 'fixed',
+                    top: '20px',
+                    right: '20px',
+                    padding: '10px 20px',
+                    borderRadius: '5px',
+                    zIndex: '1000',
+                    color: 'white',
+                    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+                    opacity: '0',
+                    transform: 'translateY(-20px)',
+                    transition: 'all 0.3s ease'
+                });
+
+            setTimeout(() => {
+                notification.css({
+                    opacity: '1',
+                    transform: 'translateY(0)'
+                });
+            }, 10);
+
+            setTimeout(() => {
+                notification.css({
+                    opacity: '0',
+                    transform: 'translateY(-20px)'
+                }).on('transitionend', function() {
+                    $(this).remove();
+                });
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

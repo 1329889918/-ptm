@@ -1,0 +1,454 @@
+﻿@model PTM2._0.Models.Ticket
+@using PTM2._0.Models
+
+@{
+    ViewData["Title"] = "编辑票务信息";
+    var performances = ViewBag.PerformID as IEnumerable<SelectListItem> ?? new List<SelectListItem>();
+    var ticket = Model ?? new Ticket();
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    a {
+        text-decoration: none;
+    }
+
+    :root {
+        --primary: #70c1ff;
+        --secondary: #a8d8ff;
+        --accent-pink: #ff9bb3;
+        --accent-yellow: #ffde7d;
+        --dark: #1a2337;
+        --light: #f8f9fa;
+        --success: #6dd3b1;
+        --warning: #ffde7d;
+        --danger: #ff6b6b;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--dark) 0%, #1e3a5a 100%);
+        color: var(--light);
+        min-height: 100vh;
+        background-attachment: fixed;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 15px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        margin: 30px 0;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .dashboard-title {
+        font-size: 2rem;
+        margin: 0 0 25px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .dashboard-title::after {
+            content: "";
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(to right, var(--accent-pink), transparent);
+        }
+
+    .form-glass {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        color: var(--secondary);
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control-glass {
+        background: rgba(26, 35, 55, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--light);
+        padding: 10px 15px;
+        border-radius: 8px;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .form-select.form-control-glass {
+        background: rgba(26, 35, 55, 0.7) url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23a8d8ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e") no-repeat right 0.75rem center/16px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--light);
+    }
+
+        .form-select.form-control-glass option {
+            background-color: rgba(26, 35, 55, 0.95);
+            color: var(--light);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+            .form-select.form-control-glass option:hover {
+                background-color: rgba(255, 155, 179, 0.2);
+            }
+
+        .form-control-glass:focus,
+        .form-select.form-control-glass:focus {
+            background: rgba(26, 35, 55, 0.8);
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.15);
+            outline: none;
+        }
+
+    .text-danger {
+        color: var(--danger);
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--accent-pink), #ff7e9d);
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(255, 126, 157, 0.2);
+        }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 15px 25px;
+        border-radius: 8px;
+        z-index: 1000;
+        color: white;
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transform: translateY(-30px);
+        transition: all 0.4s ease;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .notification.success {
+            background: linear-gradient(135deg, #6dd3b1, #4ecdc4);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, #ffde7d, #ffca6d);
+        }
+
+        .notification i {
+            font-size: 1.2rem;
+        }
+
+    .capacity-info {
+        color: var(--accent-yellow);
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="container">
+    <div class="glass-card">
+        <div class="dashboard-title">
+            <i class="fa fa-ticket-alt text-accent-pink"></i>
+            <span>编辑票务信息</span>
+        </div>
+
+        <div class="form-glass">
+            <form asp-action="Edit" id="ticketForm">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="TicketID" />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Price" class="form-label">票价</label>
+                            <input asp-for="Price" type="number" min="0" step="0.01" class="form-control-glass" required />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="InitialTicketQuantity" class="form-label">初始票数</label>
+                            <input asp-for="InitialTicketQuantity" type="number" min="1" class="form-control-glass" required />
+                            <span asp-validation-for="InitialTicketQuantity" class="text-danger"></span>
+                            <div id="capacityInfo" class="capacity-info"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PerformID" class="form-label">关联演出</label>
+                    <select asp-for="PerformID" class="form-select form-control-glass" required id="performSelect">
+                        @if (performances.Any())
+                        {
+                            foreach (var performance in performances)
+                            {
+                                <option value="@performance.Value" selected="@(ticket.PerformID.ToString() == performance.Value)">@performance.Text</option>
+                            }
+                        }
+                        else
+                        {
+                            <option value="">无可用演出</option>
+                        }
+                    </select>
+                    <span asp-validation-for="PerformID" class="text-danger"></span>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn-save">
+                        <i class="fa fa-save mr-2"></i>保存修改
+                    </button>
+                    <a asp-action="Index" class="btn-back">
+                        <i class="fa fa-arrow-left mr-2"></i>返回列表
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // 初始化表单交互
+        initFormInteractions();
+
+        // 获取初始场馆容量
+        if ($('#performSelect').val()) {
+            updateVenueCapacityInfo($('#performSelect').val());
+        }
+    });
+
+    function initFormInteractions() {
+        // 表单提交处理
+$('#ticketForm').on('submit', function(e) {
+    e.preventDefault();
+    
+    // 验证表单
+    const validationResult = validateTicketForm();
+    if (!validationResult.isValid) {
+        showNotification('warning', validationResult.message);
+        return false;
+    }
+
+    // 显示保存中状态
+    const $submitBtn = $('.btn-save');
+    const originalBtnHtml = $submitBtn.html();
+    $submitBtn.html('<i class="fas fa-spinner fa-spin mr-2"></i>保存中...');
+
+    // 获取表单数据
+    const formData = $(this).serialize();
+
+    $.ajax({
+        url: $(this).attr('action'),
+        type: 'POST',
+        data: formData,
+        success: function(response) {
+            if (response.success) {
+                showNotification('success', response.message);
+                setTimeout(() => {
+                    window.location.href = '@Url.Action("Index", "Tickets")';
+                }, 1500);
+            } else {
+                let errorMessage = response.message;
+                if (response.errors && response.errors.length > 0) {
+                    errorMessage += ": " + response.errors.join(", ");
+                }
+                showNotification('error', errorMessage);
+            }
+        },
+        error: function(xhr) {
+            let errorMessage = "服务器错误";
+            try {
+                const response = JSON.parse(xhr.responseText);
+                if (response.message) errorMessage = response.message;
+            } catch (e) {
+                console.error(e);
+            }
+            showNotification('error', errorMessage);
+        },
+        complete: function() {
+            $submitBtn.html(originalBtnHtml);
+        }
+    });
+});
+
+        // 演出选择变化时更新场馆容量信息
+        $('#performSelect').on('change', function() {
+            updateVenueCapacityInfo($(this).val());
+        });
+
+        // 票数输入验证
+        $('#InitialTicketQuantity').on('change', function() {
+            validateTicketQuantity();
+        });
+    }
+
+    // 更新场馆容量信息
+    function updateVenueCapacityInfo(performId) {
+        if (!performId) return;
+
+        $.get('/Tickets/GetVenueCapacity', { performId: performId }, function(capacity) {
+            const currentQuantity = $('#InitialTicketQuantity').val() || 0;
+            $('#capacityInfo').html(`场馆容量: ${capacity} (当前设置: ${currentQuantity})`);
+
+            // 设置最大票数限制
+            $('#InitialTicketQuantity').attr('max', capacity);
+        }).fail(function() {
+            $('#capacityInfo').html('无法获取场馆容量信息');
+        });
+    }
+
+    // 票数验证
+    function validateTicketQuantity() {
+        const quantity = $('#InitialTicketQuantity').val();
+        const maxQuantity = $('#InitialTicketQuantity').attr('max');
+
+        if (maxQuantity && quantity > maxQuantity) {
+            showNotification('error', `票数不能超过场馆容量 (${maxQuantity})`);
+            return false;
+        }
+
+        return true;
+    }
+
+    // 表单验证
+    function validateTicketForm() {
+        const result = { isValid: true, message: '' };
+        const errors = [];
+
+        // 1. 必填字段检查
+        const requiredFields = [
+            { id: '#Price', name: '票价' },
+            { id: '#InitialTicketQuantity', name: '初始票数' },
+            { id: '#performSelect', name: '关联演出' }
+        ];
+
+        requiredFields.forEach(field => {
+            if (!$(field.id).val()) {
+                errors.push(`${field.name}不能为空`);
+            }
+        });
+
+        // 2. 票价验证
+        const price = $('#Price').val();
+        if (price && parseFloat(price) <= 0) {
+            errors.push('票价必须大于0');
+        }
+
+        // 3. 票数验证
+        const quantity = $('#InitialTicketQuantity').val();
+        if (quantity && parseInt(quantity) <= 0) {
+            errors.push('票数必须大于0');
+        }
+
+        // 4. 场馆容量验证
+        if (!validateTicketQuantity()) {
+            errors.push('票数超过场馆容量限制');
+        }
+
+        if (errors.length > 0) {
+            result.isValid = false;
+            result.message = errors.join('<br>');
+        }
+
+        return result;
+    }
+        // 在门票编辑成功的回调中
+    function onTicketEditSuccess() {
+        if (window.location.pathname.includes('/Orders/Create')) {
+            loadAvailableTickets(); // 重新加载门票列表
+        }
+    }
+    // 显示通知
+    function showNotification(type, message) {
+        const icons = {
+            'success': 'fa-check-circle',
+            'error': 'fa-exclamation-circle',
+            'warning': 'fa-exclamation-triangle'
+        };
+
+        const icon = icons[type] || 'fa-info-circle';
+
+        // 移除现有通知
+        $('.notification').remove();
+
+        // 创建新通知
+        const notification = $(`
+            <div class="notification ${type}">
+                <i class="fas ${icon}"></i>
+                <span>${message}</span>
+            </div>
+        `).appendTo('body');
+
+        // 动画显示
+        setTimeout(() => {
+            notification.css({
+                opacity: 1,
+                transform: 'translateY(0)'
+            });
+        }, 10);
+
+        // 3秒后消失
+        setTimeout(() => {
+            notification.css({
+                opacity: 0,
+                transform: 'translateY(-30px)'
+            }).on('transitionend', function() {
+                $(this).remove();
+            });
+        }, 3000);
+    }
+</script>

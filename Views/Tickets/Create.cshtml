@@ -1,0 +1,343 @@
+﻿@model PTM2._0.Models.TicketViewModel
+@using PTM2._0.Models
+
+<style>
+    /* 玻璃态模态框样式 */
+    .glass-modal {
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    /* 表单控件样式 */
+    .form-control-glass {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .form-control-glass:focus {
+            background: rgba(0, 0, 0, 0.3);
+            border-color: #ff9bb3;
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+            color: white;
+        }
+
+    /* 按钮渐变效果 */
+    .btn-gradient {
+        background: linear-gradient(135deg, #70c1ff, #a8d8ff);
+        border: none;
+        color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+        .btn-gradient:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+    /* 下拉框样式 */
+    .form-select.form-control-glass {
+        background-color: rgba(0, 0, 0, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+        .form-select.form-control-glass option {
+            background-color: rgba(0, 0, 0, 0.9);
+            color: white;
+        }
+
+        .form-select.form-control-glass:focus {
+            background: rgba(0, 0, 0, 0.8);
+            border-color: #ff9bb3;
+            box-shadow: 0 0 0 0.25rem rgba(255, 155, 179, 0.25);
+        }
+
+    /* 错误提示样式优化 */
+    .alert-danger {
+        background-color: rgba(255, 99, 132, 0.1);
+        border-color: rgba(255, 99, 132, 0.2);
+        color: #ef4444;
+    }
+
+    .capacity-info {
+        color: #FFB7B8;
+        font-size: 0.85rem;
+    }
+
+    /* 通知样式 */
+    .notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 1000;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: all 0.3s ease;
+    }
+
+        .notification.success {
+            background: linear-gradient(135deg, #6dd3b1, #4ecdc4);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        }
+</style>
+
+<!-- 模态框结构 -->
+<div class="modal fade" id="createTicketModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-modal text-white p-4 rounded-3">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title">
+                    <i class="fas fa-ticket-alt me-2 text-primary"></i>新建票务
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="createTicketForm" asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none"></div>
+
+                    <!-- 票务信息 -->
+                    <div class="mb-3">
+                        <label asp-for="Ticket.PerformID" class="form-label">演出</label>
+                        <select asp-for="Ticket.PerformID" asp-items="ViewBag.PerformID"
+                                class="form-select form-control-glass" id="Ticket_PerformID" required>
+                            <option value="">请选择演出</option>
+                        </select>
+                        <span asp-validation-for="Ticket.PerformID" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ticket.Price" class="form-label">票价</label>
+                        <input asp-for="Ticket.Price" class="form-control form-control-glass" required />
+                        <span asp-validation-for="Ticket.Price" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ticket.TicketQuantity" class="form-label">门票数量</label>
+                        <input asp-for="Ticket.TicketQuantity" class="form-control form-control-glass"
+                               id="ticketQuantity" required min="1" />
+                        <span id="capacityInfo" class="capacity-info">请先选择演出查看场馆容量</span>
+                        <span asp-validation-for="Ticket.TicketQuantity" class="text-danger small"></span>
+                    </div>
+
+                    <!-- 按钮组 -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="button" class="btn btn-outline-secondary me-md-2" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>取消
+                        </button>
+                        <button type="submit" class="btn btn-gradient" id="submitBtn">
+                            <i class="fas fa-check me-1"></i>确认创建
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // 监听演出选择变化
+        $('#Ticket_PerformID').change(function() {
+            var performId = $(this).val();
+            if (performId) {
+                $.ajax({
+                    url: '/Tickets/GetVenueCapacity',
+                    method: 'GET',
+                    data: { performId: performId },
+                    success: function(data) {
+                        $('#capacityInfo').text(`场馆容量: ${data} 人`);
+                        $('#ticketQuantity').attr('max', data);
+                    },
+                    error: function() {
+                        $('#capacityInfo').text('获取场馆容量失败');
+                    }
+                });
+            } else {
+                $('#capacityInfo').text('请先选择演出查看场馆容量');
+                $('#ticketQuantity').removeAttr('max');
+            }
+        });
+
+        // 表单提交处理
+        $('#createTicketForm').submit(function(e) {
+            e.preventDefault();
+            if ($(this).data('submitting')) return false;
+            $(this).data('submitting', true);
+
+            const $submitBtn = $('#submitBtn');
+            $submitBtn.prop('disabled', true);
+            $submitBtn.html('<i class="fas fa-spinner fa-spin me-1"></i>提交中...');
+
+            // 验证表单
+            const validationResult = validateTicketForm();
+            if (!validationResult.isValid) {
+                showAlert('输入错误', validationResult.message, 'error');
+                $submitBtn.prop('disabled', false);
+                $submitBtn.html('<i class="fas fa-check me-1"></i>确认创建');
+                $(this).data('submitting', false);
+                return false;
+            }
+
+            // 提交表单
+            $.ajax({
+                type: 'POST',
+                url: $(this).attr('action'),
+                data: $(this).serialize(),
+                success: function(response) {
+                    if (response.success) {
+                        showNotification('success', '票务创建成功！');
+                        setTimeout(function() {
+                            $('#createTicketModal').modal('hide');
+                            location.reload();
+                        }, 1500);
+                    } else {
+                        let errorMessage = response.message + '<br><br>';
+                        response.errors.forEach(error => {
+                            errorMessage += `- ${error}<br>`;
+                        });
+                        showAlert('创建失败', errorMessage, 'error');
+                    }
+                },
+                error: function() {
+                    showAlert('错误', '服务器错误，请稍后再试', 'error');
+                },
+                complete: function() {
+                    $submitBtn.prop('disabled', false);
+                    $submitBtn.html('<i class="fas fa-check me-1"></i>确认创建');
+                    $('#createTicketForm').data('submitting', false);
+                }
+            });
+        });
+    });
+
+    // 修复的验证函数
+    function validateTicketForm() {
+        const errors = [];
+
+        // 1. 验证必填字段
+        const requiredFields = [
+            { id: '#Ticket_PerformID', name: '演出' },
+            { id: '#Ticket_Price', name: '票价' },
+            { id: '#ticketQuantity', name: '门票数量' }
+        ];
+
+        requiredFields.forEach(field => {
+            const value = $(field.id).val();
+            if (!value) {
+                errors.push(`${field.name}不能为空`);
+            }
+        });
+
+        // 2. 价格验证
+        const priceInput = $('#Ticket_Price').val();
+        const price = parseFloat(priceInput);
+        if (!priceInput) {
+            // 空值已在必填验证中处理
+        } else if (isNaN(price)) {
+            errors.push('票价必须是有效数字');
+        } else if (price <= 0) {
+            errors.push('票价必须大于0');
+        } else if (price > 10000) {
+            errors.push('票价不能超过10000元');
+        }
+
+        // 3. 票数验证 (修复关键问题)
+        const quantityInput = $('#ticketQuantity').val();
+        const quantity = parseInt(quantityInput);
+        if (!quantityInput) {
+            // 空值已在必填验证中处理
+        } else if (isNaN(quantity)) {
+            errors.push('门票数量必须是整数');
+        } else {
+            if (quantity <= 0) {
+                errors.push('门票数量必须大于0');
+            }
+
+            // 先验证场馆容量
+            const capacity = parseInt($('#ticketQuantity').attr('max'));
+            if (!isNaN(capacity) && quantity > capacity) {
+                errors.push(`门票数量不能超过场馆容量 (${capacity})`);
+            }
+
+        }
+
+        return {
+            isValid: errors.length === 0,
+            message: errors.join('<br>')
+        };
+    }
+
+    // 显示通知
+    function showNotification(type, message) {
+        const notification = $('<div class="notification ' + type + '">' + message + '</div>').appendTo('body');
+        notification.css({
+            position: 'fixed',
+            top: '20px',
+            right: '20px',
+            padding: '10px 20px',
+            borderRadius: '5px',
+            zIndex: '1000',
+            boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+            opacity: 0,
+            transform: 'translateY(-20px)'
+        });
+
+        notification.animate({ opacity: 1, transform: 'translateY(0)' }, 300);
+
+        setTimeout(() => {
+            notification.animate({ opacity: 0, transform: 'translateY(-20px)' }, 300, function() {
+                $(this).remove();
+            });
+        }, 3000);
+    }
+
+
+    // 显示弹窗
+    function showAlert(title, message, type = 'warning') {
+        // 创建弹窗元素
+        let $alert = $('#customAlert');
+        if ($alert.length === 0) {
+            $alert = $(`
+                <div id="customAlert" class="modal fade">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content glass-modal">
+                            <div class="modal-header">
+                                <h5 class="modal-title"></h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body"></div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">确定</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).appendTo('body');
+        }
+
+        // 设置内容
+        const icons = {
+            success: 'fa-check-circle text-success',
+            error: 'fa-exclamation-circle text-danger',
+            warning: 'fa-exclamation-triangle text-warning'
+        };
+
+        $alert.find('.modal-title').html(`<i class="fas ${icons[type] || 'fa-info-circle text-info'} me-2"></i>${title}`);
+        $alert.find('.modal-body').html(message);
+
+        new bootstrap.Modal($alert[0]).show();
+    }
+</script>

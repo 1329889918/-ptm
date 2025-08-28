@@ -1,0 +1,274 @@
+﻿@model PTM2._0.Models.TicketViewModel
+@using PTM2._0.Models
+
+@{
+    ViewData["Title"] = "票务详情";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    a {
+        text-decoration: none;
+    }
+
+    :root {
+        --primary: #70c1ff;
+        --secondary: #a8d8ff;
+        --accent-pink: #ff9bb3;
+        --accent-yellow: #ffde7d;
+        --dark: #1a2337;
+        --light: #f8f9fa;
+        --success: #6dd3b1;
+        --warning: #ffde7d;
+        --danger: #ff6b6b;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--dark) 0%, #1e3a5a 100%);
+        color: var(--light);
+        min-height: 100vh;
+        background-attachment: fixed;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 15px;
+        padding: 30px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        margin: 30px 0;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .dashboard-title {
+        font-size: 2rem;
+        margin: 0 0 25px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .dashboard-title::after {
+            content: "";
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), transparent);
+        }
+
+    .details-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .detail-row {
+        display: flex;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+    .detail-label {
+        width: 20%;
+        font-weight: 600;
+        color: var(--secondary);
+    }
+
+    .detail-value {
+        width: 80%;
+        color: var(--light);
+    }
+
+    .status-badge {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .low-stock {
+        background: rgba(255, 87, 34, 0.2);
+        color: #FF5722;
+    }
+
+    .medium-stock {
+        background: rgba(255, 152, 0, 0.2);
+        color: #FF9800;
+    }
+
+    .high-stock {
+        background: rgba(76, 175, 80, 0.2);
+        color: #4CAF50;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .btn-edit {
+        background: linear-gradient(135deg, var(--accent-pink), #ff7e9d);
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(255, 126, 157, 0.2);
+        }
+
+    .btn-delete {
+        background: linear-gradient(135deg, var(--danger), #ff5252);
+        border: none;
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-delete:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(255, 98, 98, 0.2);
+        }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="container">
+    <div class="glass-card">
+        <div class="dashboard-title">
+            <i class="fa fa-ticket-alt text-primary"></i>
+            <span>票务详情</span>
+        </div>
+
+        <div class="details-card">
+            <h3 class="mb-4">基本信息</h3>
+            <div class="detail-row">
+                <div class="detail-label">票务ID</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.Ticket.TicketID)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">@Html.DisplayNameFor(model => model.Ticket.Price)</div>
+                <div class="detail-value">¥ @Html.DisplayFor(model => model.Ticket.Price)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">@Html.DisplayNameFor(model => model.Ticket.InitialTicketQuantity)</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.Ticket.InitialTicketQuantity) 张</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">库存状态</div>
+                <div class="detail-value">
+                    @{
+                        double soldPercentage = 0;
+                        if (Model.Ticket.InitialTicketQuantity > 0)
+                        {
+                            soldPercentage = Math.Round((double)Model.SoldQuantity / Model.Ticket.InitialTicketQuantity * 100, 1);
+                        }
+
+                        string statusClass = soldPercentage switch
+                        {
+                            >= 70 => "low-stock",
+                            >= 30 => "medium-stock",
+                            _ => "high-stock"
+                        };
+
+                        string statusText = soldPercentage switch
+                        {
+                            >= 70 => "库存紧张",
+                            >= 30 => "库存中等",
+                            _ => "库存充足"
+                        };
+                    }
+                    <span class="status-badge @statusClass">@statusText (已售出 @soldPercentage%)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-card">
+            <h3 class="mb-4">关联演出</h3>
+            <div class="detail-row">
+                <div class="detail-label">演出名称</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.Ticket.Performance.PerformName)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">演出类型</div>
+                <div class="detail-value">
+                    @{
+                        string typeClass = Model.Ticket.Performance.PerformType switch
+                        {
+                            PerformanceTypeEnum.音乐会 => "concert",
+                            PerformanceTypeEnum.戏剧 => "drama",
+                            PerformanceTypeEnum.舞蹈 => "dance",
+                            PerformanceTypeEnum.演唱会 => "theshow",
+                            _ => "other"
+                        };
+                    }
+                    <span class="type-badge @typeClass">@Html.DisplayFor(model => model.Ticket.Performance.PerformType)</span>
+                </div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">演出日期</div>
+                <div class="detail-value">@Model.Ticket.Performance.PerformDate.ToString("yyyy-MM-dd")</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">演出时间</div>
+                <div class="detail-value">@Model.Ticket.Performance.StartTime.ToString(@"hh\:mm") - @Model.Ticket.Performance.EndTime.ToString(@"hh\:mm")</div>
+            </div>
+        </div>
+
+        <div class="details-card">
+            <h3 class="mb-4">场馆信息</h3>
+            <div class="detail-row">
+                <div class="detail-label">场馆名称</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.Ticket.Performance.Venue.VenueName)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">场馆地址</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.Ticket.Performance.Venue.VenueAddress)</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">座位容量</div>
+                <div class="detail-value">@Html.DisplayFor(model => model.Ticket.Performance.Venue.Capacity) 座</div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a asp-action="Index" class="btn-back">
+                <i class="fa fa-arrow-left mr-2"></i>返回列表
+            </a>
+        </div>
+    </div>
+</div>
